@@ -14,6 +14,10 @@ ele vira um cartão com a animação e o botão Experimentar; na página do GitH
 o comentário não aparece. Correções ficam sem animação.
 -->
 
+## 1.14.5
+
+- **Folha em branco com resolução alta**: com 1200 ou 2400 DPI, numa impressora que não tem essa resolução, a folha saía em branco. Agora a lista **Resolução** só mostra as resoluções que a impressora diz ter (no Windows) ou, sem essa informação, Normal e 600 DPI. Quem tinha escolhido 1200 ou 2400 volta para a padrão da impressora. Para letras e fotos mais nítidas, use a **Qualidade da impressora** mais alta.
+
 ## 1.14.4
 
 - **Papel fotográfico pelo próprio app**: no Windows, a janela de impressão mostra o **Tipo de papel** (papel comum, fotográfico brilhante, fosco...), a **Qualidade da impressora** e as resoluções que a sua impressora tem, como 5760 × 1440 DPI, sem precisar abrir as preferências da impressora. A escolha vale só para aquela impressão: depois, a impressora volta ao que estava.

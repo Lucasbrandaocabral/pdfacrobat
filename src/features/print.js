@@ -53,10 +53,10 @@ let browserPrint = null;
 let driver = null;
 let driverToken = 0;
 
-// Resoluções quando o driver não diz as suas (o app pede e a impressora usa a mais próxima).
+// Resoluções quando não há as opções do driver.
 const RESOLUTIONS = {
   web: [["", "Normal"], ["600", "Alta definição (600 DPI)"]],
-  desktop: [["", "Normal (a da impressora)"], ["600", "Alta (600 DPI)"], ["1200", "Muito alta (1200 DPI)"], ["2400", "Máxima (2400 DPI)"]],
+  desktop: [["", "Normal (a da impressora)"], ["600", "Alta (600 DPI)"]],
   android: [["", "Normal"]],
 };
 
@@ -244,22 +244,27 @@ async function loadDriverOptions(wanted = form.elements.hd.value) {
 
 const dpiLabel = (o) => (!o.x ? o.label : o.x === o.y || !o.y ? `${o.x} DPI` : `${o.x} × ${o.y} DPI`);
 
-/** Resoluções: as do driver, se ele disser quais tem; senão, as do app. */
+/**
+ * Resoluções: com as opções do driver (Windows), só as que a impressora diz
+ * ter (pedir uma que ela não tem, como 1200 DPI numa de 600, faz a folha sair
+ * em branco em alguns drivers); sem elas, Normal e 600 DPI.
+ */
 function fillResolutions(options, wanted) {
   const select = form.elements.hd;
-  const list = (options?.resolution || []).filter((o) => o.x > 0);
-  if (list.length > 1) {
-    const standard = list.find((o) => o.key === options.current?.resolution);
+  const want = String(wanted ?? "");
+  if (options) {
+    const list = (options.resolution || []).filter((o) => o.x > 0);
+    const standard = list.find((o) => o.key === options.current?.resolution) || (list.length === 1 ? list[0] : null);
     select.replaceChildren(
       el("option", { value: "", text: standard ? `Padrão da impressora (${dpiLabel(standard)})` : "Padrão da impressora" }),
-      ...[...list].sort((a, b) => b.x * b.y - a.x * a.y).map((o) => el("option", { value: o.key, text: dpiLabel(o) })),
+      ...(list.length > 1 ? [...list].sort((a, b) => b.x * b.y - a.x * a.y).map((o) => el("option", { value: o.key, text: dpiLabel(o) })) : []),
     );
   } else {
     select.replaceChildren(...RESOLUTIONS[PLATFORM].map(([value, text]) => el("option", { value, text })));
   }
-  if ([...select.options].some((o) => o.value === String(wanted ?? ""))) select.value = String(wanted ?? "");
-  else if (/^\d+$/.test(String(wanted)) && select.options.length > 1) select.selectedIndex = 1;
-  else select.value = "";
+  const has = (value) => [...select.options].some((o) => o.value === value);
+  // Uma resolução lembrada que esta impressora não tem volta para a padrão (ou 600, se for um número maior).
+  select.value = has(want) ? want : /^\d+$/.test(want) && Number(want) > 600 && has("600") ? "600" : "";
 }
 
 /**
